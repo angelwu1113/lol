@@ -92,9 +92,11 @@ def records(teams, players):
 
 class ContextPick:
     def __init__(self, teams, players, *, as_of, series_id=None):
-        cutoff = pd.Timestamp(as_of)
-        if cutoff.tzinfo is None:
+        as_of = pd.Timestamp(as_of)
+        if as_of.tzinfo is None:
             raise ValueError("Specify a timezone")
+        # started_at is a start-time proxy, not a completion timestamp.
+        cutoff = as_of - pd.Timedelta(hours=6)
         ends = teams.groupby("series_id").started_at.max()
         ids = ends.index[(ends < cutoff) & (ends.index != series_id)]
         past = teams.loc[teams.series_id.isin(ids)]
@@ -110,7 +112,7 @@ class ContextPick:
         pending = sorted(games, key=lambda g: ends[g["series"]], reverse=True)
         self.rows = []
         for game in sorted(games, key=lambda g: starts[g["series"]]):
-            while pending and ends[pending[-1]["series"]] < starts[game["series"]]:
+            while pending and ends[pending[-1]["series"]] < starts[game["series"]] - pd.Timedelta(hours=6):
                 h.observe(pending.pop())
             self.rows.append((h.features(game), game["won"]))
         while pending:
