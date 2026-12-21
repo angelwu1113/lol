@@ -1,0 +1,5 @@
+title,series_id,game_id,game_number,map,patch,started_at,finished,winner_team_id,team1_id,team1_name,team1_side,team1_score,team2_id,team2_name,team2_side,team2_score,session,session_valid
+lol,S1,G1,1,Rift,15.1,2025-01-01T12:00:00Z,true,01,01,Fixture Blue,blue,7,02,Fixture Red,red,4,1,true
+lol,S1,G1,1,Rift,15.10,2025-02-01T12:00:00Z,true,02,01,Fixture Blue,blue,7,02,Fixture Red,red,4,2,true
+lol,S1,G2,2,Rift,15.10,2025-02-01T13:00:00Z,true,01,01,Fixture Blue,blue,7,02,Fixture Red,red,4,2,true
+lol,S2,G1,1,Rift,15.1,2026-01-01T12:00:00Z,true,02,01,Fixture Blue,blue,7,02,Fixture Red,red,4,1,true

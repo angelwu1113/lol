@@ -1,0 +1,93 @@
+# ==========================================
+# Licensed GRID data and derived artifacts
+# ==========================================
+/data/
+/stl-hackathon-2026-grid-starter/
+/meta/
+/reports/
+/executed_notebooks/
+/data_cache/
+/derived/
+
+*.zst
+*.jsonl
+*.parquet
+*.feather
+*.sqlite*
+*.duckdb*
+*.db
+*.csv
+
+# Allow reviewed configurations and synthetic fixtures
+!config/champion_aliases.csv
+!config/*.template.csv
+!tests/fixtures/**/*.csv
+
+# Private development specification containing real data statistics
+/PHASE_1_2_CODEX_PROMPT.md
+
+# ==========================================
+# Generated plots, notebooks and logs
+# ==========================================
+*.png
+*.executed.ipynb
+.ipynb_checkpoints/
+*.log
+
+# ==========================================
+# Python environments and caches
+# ==========================================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+build/
+dist/
+
+# ==========================================
+# Testing and coverage artifacts
+# ==========================================
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+junit*.xml
+.pytest_cache/
+
+# ==========================================
+# IDE and local agent configurations
+# ==========================================
+.idea/
+*.iml
+.vscode/
+.air/
+.junie/
+.codex/
+.claude/
+
+# ==========================================
+# Environment variables and credentials
+# ==========================================
+.env
+.env.*
+!.env.example
+
+.aws/
+credentials*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ==========================================
+# Operating system files
+# ==========================================
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db

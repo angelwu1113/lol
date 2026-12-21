@@ -1,0 +1,10 @@
+random_seed = 42
+beta_prior = [2, 2]
+wilson_z = 1.959963984540054
+support_thresholds = [5, 10, 30]
+triple_report_min = 5
+role_overall_min = 0.70
+role_focal_min = 0.90
+ddragon_rows_min = 0.95
+ddragon_keys_min = 0.90
+focal_ids = ["47351", "54198"]
