@@ -6,6 +6,8 @@ Open http://127.0.0.1:8790 or /docs. Only trusted local use.
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
+from . import p5_service
 from threading import Lock
 
 import pandas as pd
@@ -35,6 +37,22 @@ class Request(BaseModel):
     actions: list[str] = Field(max_length=19)
     previous_games: list[Game] = Field(default_factory=list, max_length=4)
     samples: int = Field(default=8, ge=2, le=128)
+
+
+class CoachRequest(Request):
+    mode: Literal["candidate", "prediction", "strategy"] = "candidate"
+
+
+@app.post("/api/coach")
+def coach(req: CoachRequest):
+    try:
+        with lock, threadpool_limits(limits=1):
+            tables()
+            return p5_service.plan(req)
+    except (ValueError, KeyError, IndexError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(503, "Missing local history") from exc
 
 
 @app.get("/", response_class=HTMLResponse)
