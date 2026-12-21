@@ -61,7 +61,12 @@ def plan(req):
         row["name"] = models[0].win.history.names.get(c,c)
         row["game_win"] = row.get("projected_win")
         row["series_win"] = None
+        if "behavior_score" in row:
+            row["reasons"].append(f"Behavior {row['behavior_score']:+.3f}; denial {row['denial_contribution']:+.3f}; win {row['win_contribution']:+.3f}")
         row["score_components"] = {"ranking_score":row["score"],
+            "behavior":row.get("behavior_score"),
+            "denial":row.get("denial_contribution"),
+            "win":row.get("win_contribution"),
             "opponent_demand_proxy":row.get("denial_proxy"),
             "simulated_win":row.get("projected_win")}
     result["elapsed_ms"] = round((perf_counter()-start)*1000,2)
