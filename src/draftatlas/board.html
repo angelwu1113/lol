@@ -90,8 +90,8 @@ function selectHero(i){
  $('lock').textContent=over()?'查看战报':done?'记录胜方':(pick(n)?'锁定':'禁用')+(choice?' '+choice.name:'')
  const r=rows.find(x=>x.h===choice)
  const h=choice||rows[0]?.h
- const art=h?.key&&(demo?covers.includes(h.key)?'art/'+h.key+'.jpg':'art/'+h.key+'.png':cdn+'img/champion/splash/'+h.key+'_0.jpg')
- if(h)$('feat').innerHTML=`<div class="feature" style="--art:url('${art}')"><small>${r?'推荐 #'+(rows.indexOf(r)+1):'手动选择'}　·　${pick(n)?'PICK':'BAN'}</small><h2>${esc(h.name)}</h2><span>${esc(h.en)}</span></div>`+(r?['本局胜率','系列赛胜率'].map((label,j)=>{
+ const art=h?.key?((demo?covers.includes(h.key)?'art/'+h.key+'.jpg':'art/'+h.key+'.png':cdn+'img/champion/splash/'+h.key+'_0.jpg')):null
+ if(h)$('feat').innerHTML=`<div class="feature" style="--art:${art?"url('"+art+"')":"none"}"><small>${r?'推荐 #'+(rows.indexOf(r)+1):'手动选择'}　·　${pick(n)?'PICK':'BAN'}</small><h2>${esc(h.name)}</h2><span>${esc(h.en)}</span></div>`+(r?['本局胜率','系列赛胜率'].map((label,j)=>{
  const x=pct(j?r.series_win:r.game_win)
  return `<div><small>${label}</small><strong>${x}</strong><div class="bar"><i style="--color:${j?'var(--gold)':'var(--tone)'};width:${x}"></i></div></div>`
  }).join('').replace(/^/,'<div class="metrics">')+'</div>':'<p class="notice">该英雄暂无胜率估计</p>')
@@ -125,7 +125,7 @@ async function refresh(){
  $('note').textContent='无畏征召 · 已锁定 '+spent().size+' 位英雄 · 跨局释放 Ban'+(demo?' · 胜率仅供演示':' · 当前操作方视角')
  $('search').value='';$('grid').scrollTop=0;$('undo').disabled=!games.length&&!n
  rows=[];selectHero(-1)
- $('feat').innerHTML='<div class="notice">'+(over()?'系列赛结束，可查看各局记录。':done?'请记录本局胜方。':'正在计算，首次加载需要准备历史数据…')+'</div>'
+ $('feat').innerHTML='<div class="notice">'+(over()?'系列赛结束，可查看各局记录。':done?'请记录本局胜方。':'正在计算，首次加载需训练历史模型，实测约27秒；请等待，后续操作复用缓存…')+'</div>'
  if(done)return
  try{
  const result=demo?simulate():(await api($('coachMode').value==='legacy'?'plan':'coach',{mode:$('coachMode').value,match:matches[index].id,first:firstName(),actions,previous_games:games,samples})).recommendations.map(r=>({...r,h:byId[r.champion_id]})).filter(r=>r.h).slice(0,5)
