@@ -79,7 +79,7 @@ class LastPick:
         cutoff = pd.Timestamp(as_of)
         if pd.isna(cutoff) or cutoff.tzinfo is None:
             raise ValueError("as_of must include a timezone")
-        past = teams.groupby("series_id").started_at.transform("max") < cutoff
+        past = teams.groupby("series_id").started_at.transform("max") < cutoff - pd.Timedelta(hours=6)
         if series_id is not None:
             past &= teams.series_id.ne(_id(series_id))
         games = baseline.oriented(teams.loc[past]).sort_values("game_key")
