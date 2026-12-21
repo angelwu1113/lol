@@ -19,6 +19,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, log_loss
 
 from . import baseline
+from .calibration import calibration_report
 from .config import Paths
 from .io import parquet
 from .last_pick import _features, _validate
@@ -181,8 +182,7 @@ def evaluate(teams, players):
     result = {}
     for label, pairs in scores.items():
         y, p = zip(*pairs)
-        result[label] = dict(n=len(y), log_loss=float(log_loss(y, p, labels=[False, True])),
-                             brier=float(brier_score_loss(y, p)))
+        result[label] = calibration_report(y, p)
     if not result:
         raise ValueError("Insufficient history for evaluation")
     return result
