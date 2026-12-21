@@ -171,6 +171,7 @@ def walk(players, actions, ids, held):
     events = {k: g.sort_values("action_order") for k, g in actions.groupby("game_key")}
     x, y, queries, known = [], [], [], {}
     model = None
+    freeze = min(groups[s].started_at.min() for s in held) - pd.Timedelta(hours=6) if held else None
 
     def advance(time):
         while pending and pending[0][1] < time - pd.Timedelta(hours=6):
@@ -184,6 +185,7 @@ def walk(players, actions, ids, held):
         advance(roster.started_at.min())
         if sid in held and model is None:
             model = fit(x, y)
+        train_eligible = freeze is None or roster.started_at.max() < freeze
         previous = []
         known[sid] = []
         for number, g in roster.groupby("game_number"):
@@ -204,7 +206,7 @@ def walk(players, actions, ids, held):
                     features = hist.features(patch, teams, lineups, first, prefix, bans, pool)
                     if sid in held:
                         queries.append((i+1, number, pool, features, row.champion_id))
-                    elif row.champion_id in pool:
+                    elif train_eligible and model is None and row.champion_id in pool:
                         x.extend(features)
                         y.extend(c == row.champion_id for c in pool)
                 prefix.append(row.champion_id)
