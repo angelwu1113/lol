@@ -75,9 +75,8 @@ def series_replay(job):
     group = players.loc[players.series_id == sid]
     if set(actual.game_key) != set(group.game_key):
         return [], "incomplete"
-    # Last recorded starts are proxies for finish times. Leave six hours for completion.
-    cutoff = group.started_at.min() - pd.Timedelta(hours=6)
-    model = ContextPick(teams, players, as_of=cutoff, series_id=sid)
+    # ContextPick applies the six-hour completion embargo itself.
+    model = ContextPick(teams, players, as_of=group.started_at.min(), series_id=sid)
     rows, prior = [], set()
     for _, frame in actual.groupby("game_number", sort=True):
         roster = group.loc[group.game_key == frame.game_key.iloc[0]]
