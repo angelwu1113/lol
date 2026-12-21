@@ -84,7 +84,12 @@ def series_games(players):
 
 
 def fit_choice(players):
-    """Train with masked roster slots and uniform historical negatives."""
+    """Train roster-only choice priors without observing future draft actions.
+
+    Roster tables lack action order. Use empty context rather than inventing
+    an order or conditioning on final lineups. Live context remains available
+    to the separate win model.
+    """
     rng = random.Random(42)
     h = Tendencies()
     pending, x, y = [], [], []
@@ -98,14 +103,13 @@ def fit_choice(players):
                 keep.append((finish, batch))
         pending = keep + [(end, games)]
         for game in games:
-            available = sorted(set(h.total) - {r[3] for r in game})
-            if len(available) < 12:
-                continue
             for player, team, patch, actual in game:
                 if not h.total[actual]:
                     continue
-                allies = [c for p, t, _, c in game if p != player and t == team]
-                enemies = [c for _, t, _, c in game if t != team]
+                available = sorted(set(h.total) - {actual})
+                if len(available) < 12:
+                    continue
+                allies, enemies = [], []
                 for c in [actual, *rng.sample(available, 12)]:
                     x.append(h.features(player, team, patch, allies, enemies, c))
                     y.append(c == actual)
