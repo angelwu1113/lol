@@ -154,12 +154,16 @@ def strategic(draft, prefix, ban, history, series_bans, first, samples, seed, *,
     else:
         utility = np.log(demand[actor]+1e-30)
     # Fixed, predeclared weights; no tuning on the evaluation window.
+    behavior = utility.copy()
     utility = utility + denial_weight * deny
     order = np.argsort(-np.where(mask, utility, -np.inf), kind="stable")[:min(12, len(pool))]
     wins = (draft.rollout(picks, scores, mask, step, order, samples if step < 19 else 1, seed)
             if win_weight else [None]*len(order))
     rows = [dict(champion_id=draft.champs[j], projected_win=None if w is None else float(w),
-                 denial_proxy=float(deny[j]), score=float(utility[j]+(win_weight*(w-.5) if w is not None else 0.)))
+                 denial_proxy=float(deny[j]), behavior_score=float(behavior[j]),
+                 denial_contribution=float(denial_weight*deny[j]),
+                 win_contribution=float(win_weight*(w-.5)) if w is not None else 0.,
+                 score=float(utility[j]+(win_weight*(w-.5) if w is not None else 0.)))
             for j,w in zip(order,wins)]
     return sorted(rows, key=lambda r: (-r["score"],r["champion_id"]))[:5]
 
