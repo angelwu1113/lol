@@ -18,7 +18,7 @@
 <section class="panel pool"><div class="between"><h2>英雄池　<small id="count"></small></h2><label class="search">⌕<input id="search" placeholder="搜索英雄 / 英文名" oninput="paintGrid()"></label></div>
 <div class="row tools" id="tools"></div><div id="grid"></div>
 <div class="row bottom"><div style="flex:1"><b id="who"></b><br><small id="step"></small></div><button onclick="undo()" id="undo">撤销</button><button class="primary" id="lock" onclick="commit()"></button></div></section>
-<section class="panel right"><div class="between"><h2>战术推荐</h2><span class="stage" id="tag"></span></div><div id="feat"></div><div class="ranking" id="ranking"></div><button class="compare" id="compare" onclick="compare()">⇄　对比两个方案</button></section></div>
+<section class="panel right"><div class="between"><h2>战术推荐</h2><select id="coachMode" aria-label="推荐模式" onchange="refresh()"><option value="candidate">Candidate</option><option value="prediction">Prediction</option><option value="strategy">Strategy</option><option value="legacy">原 BO5</option></select><span class="stage" id="tag"></span></div><div id="feat"></div><div class="ranking" id="ranking"></div><button class="compare" id="compare" onclick="compare()">⇄　对比两个方案</button></section></div>
 <div class="between footer"><small id="note"></small><button onclick="historyView()">查看 BP 记录 ↗</button></div></main>
 <dialog id="pop"></dialog>
 <script>
@@ -26,7 +26,7 @@ const roster= [["Aatrox", "Aatrox", "暗裔剑魔", "Fighter"], ["Ahri", "Ahri",
 const covers= ["Caitlyn", "Jinx", "Vi", "Leona", "Thresh", "Orianna", "Ahri", "Aatrox", "Ezreal", "Akali", "Azir", "Rakan", "Ashe"]
 const $=id=>document.getElementById(id), demo=document.documentElement.dataset.mode==='demo'
 const seq=[...'01010101100110101001'], pick=i=>i>=6&&i<12||i>=16, colors=['var(--sky)','var(--rose)']
-const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''), pct=x=>(100*x).toFixed(1)+'%'
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''), pct=x=>x==null?'—':(100*x).toFixed(1)+'%'
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const catalog=new Map(roster.flatMap(r=>[r[0],r[1]].map(n=>[norm(n),r])))
 const cdn='https://ddragon.leagueoflegends.com/cdn/'
@@ -96,6 +96,7 @@ function selectHero(i){
  return `<div><small>${label}</small><strong>${x}</strong><div class="bar"><i style="--color:${j?'var(--gold)':'var(--tone)'};width:${x}"></i></div></div>`
  }).join('').replace(/^/,'<div class="metrics">')+'</div>':'<p class="notice">该英雄暂无胜率估计</p>')
  $('ranking').innerHTML=rows.length?`<div class="rank head"><div>#</div><div></div><div>英雄</div><span>本局</span><span>系列赛</span></div>`+rows.map(({h,game_win,series_win},j)=>`<button class="rank ${choice===h?'sel':''}" onclick="selectHero(${h.i})"><small>${j+1}</small>${pic(h)}<b>${esc(h.name)}</b><span>${pct(game_win)}</span><span>${pct(series_win)}</span></button>`).join(''):''
+ if(r?.reasons) $('feat').insertAdjacentHTML('beforeend','<p class="notice">'+r.reasons.map(esc).join(' · ')+'</p>')
  $('compare').disabled=rows.length<2
 }
 function simulate(){
@@ -113,7 +114,7 @@ function simulate(){
 async function refresh(){
  const v=++version,n=actions.length,j=side(n),done=n===20||over()
  document.body.style.setProperty('--tone',colors[j])
- $('mode').textContent=demo?'模拟演示 · 示例数值':'V6 · '+matches[index].patch+' · '+samples+' 次采样'
+ $('mode').textContent=demo?'模拟演示 · 示例数值':'P5 · '+matches[index].patch+' · '+samples+' 次采样'
  $('scoreboard').innerHTML=club(teams[0],0)+'<div id="score"><strong>'+teams.map(wins).join(' : ')+'</strong><small>FEARLESS · BO5</small></div>'+club(teams[1],1)
  $('games').innerHTML=Array.from({length:5},(_,i)=>`<button class="${games[i]?'won':i===games.length&&!over()?'now':''}" ${games[i]?'onclick="historyView('+i+')"':i>games.length||over()?'disabled':''}>GAME ${i+1}${games[i]?' ✓':''}</button>`).join('')
  $('steps').innerHTML=seq.map((_,i)=>`<i class="${over()||i<n?'done':i===n?'active':''}" style="--c:${colors[side(i)]}" title="${i+1} · ${pick(i)?'Pick':'Ban'}"></i>`).join('')
@@ -124,10 +125,10 @@ async function refresh(){
  $('note').textContent='无畏征召 · 已锁定 '+spent().size+' 位英雄 · 跨局释放 Ban'+(demo?' · 胜率仅供演示':' · 当前操作方视角')
  $('search').value='';$('grid').scrollTop=0;$('undo').disabled=!games.length&&!n
  rows=[];selectHero(-1)
- $('feat').innerHTML='<div class="notice">'+(over()?'系列赛结束，可查看各局记录。':done?'请记录本局胜方。':'V6 正在计算，首次加载需要准备历史数据…')+'</div>'
+ $('feat').innerHTML='<div class="notice">'+(over()?'系列赛结束，可查看各局记录。':done?'请记录本局胜方。':'正在计算，首次加载需要准备历史数据…')+'</div>'
  if(done)return
  try{
- const result=demo?simulate():(await api('plan',{match:matches[index].id,first:firstName(),actions,previous_games:games,samples})).recommendations.map(r=>({...r,h:byId[r.champion_id]})).filter(r=>r.h).slice(0,5)
+ const result=demo?simulate():(await api($('coachMode').value==='legacy'?'plan':'coach',{mode:$('coachMode').value,match:matches[index].id,first:firstName(),actions,previous_games:games,samples})).recommendations.map(r=>({...r,h:byId[r.champion_id]})).filter(r=>r.h).slice(0,5)
  if(v!==version)return
  if(!result.length)throw Error('无候选英雄')
  rows=result;selectHero((choice||rows[0].h).i)
@@ -174,7 +175,7 @@ function compare(){
 function diff(){
  const pair=[0,1].map(i=>rows[+$('opt'+i).value])
  pair.forEach(({h,game_win,series_win},i)=>{$("val"+i).innerHTML=pic(h)+`<br>本局<strong>${pct(game_win)}</strong>系列赛<strong class="gold">${pct(series_win)}</strong><button onclick="selectHero(${h.i});document.getElementById('pop').close()">选择</button>`})
- $("delta").textContent="左侧相较右侧，系列赛胜率差 "+((pair[0].series_win-pair[1].series_win)*100).toFixed(2)+" 个百分点"
+ $("delta").textContent=pair.some(r=>r.series_win==null)?"当前模式不估计系列赛胜率":"左侧相较右侧，系列赛胜率差 "+((pair[0].series_win-pair[1].series_win)*100).toFixed(2)+" 个百分点"
 }
 async function init(){
  try{if(!demo)matches=await api('matches');await start(0,0,demo)}
