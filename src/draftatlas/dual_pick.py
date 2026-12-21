@@ -122,7 +122,7 @@ def past(players, cutoff, sid=None):
 class DualPick:
     def __init__(self, teams, players, *, as_of, series_id=None, choice=None):
         cutoff = pd.Timestamp(as_of) - pd.Timedelta(hours=6)
-        self.win = ContextPick(teams, players, as_of=cutoff, series_id=series_id)
+        self.win = ContextPick(teams, players, as_of=as_of, series_id=series_id)
         history = past(players, cutoff, series_id)
         self.choice = choice if choice is not None else fit_choice(history)
         self.h = Tendencies()
