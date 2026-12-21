@@ -208,7 +208,9 @@ class Planner:
 
 def replay_one(model, ban, roster, actions, samples):
     games, results = [], []
-    for number, frame in actions.groupby("game_number"):
+    for number, frame in actions.groupby("game_number", sort=True):
+        if number != len(games) + 1:
+            raise ValueError("Incomplete or nonconsecutive BO5 history")
         frame = frame.sort_values("action_order")
         g = roster.loc[roster.game_key == frame.game_key.iloc[0]]
         teams = [g.loc[g.side==s,"team_id"].iloc[0] for s in SIDES]
