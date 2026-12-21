@@ -83,7 +83,7 @@ def series_games(players):
             for _, g in frame.groupby("game_key", sort=False)]
 
 
-def fit_choice(players):
+def choice_examples(players):
     """Train roster-only choice priors without observing future draft actions.
 
     Roster tables lack action order. Use empty context rather than inventing
@@ -115,6 +115,11 @@ def fit_choice(players):
                     y.append(c == actual)
     if not x:
         raise ValueError("Insufficient pre-evaluation pick history")
+    return x, y
+
+
+def fit_choice(players):
+    x, y = choice_examples(players)
     return LogisticRegression(C=.5, max_iter=500, random_state=42).fit(x, y)
 
 
